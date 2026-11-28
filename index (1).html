@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ProjectEarl – Flood-Safe Commuter Navigation</title>
+<style>
+:root{--bg:#eaf1f3;--panel:#fff;--ink:#12262b;--mute:#566b72;--line:#d3dde0;--ok:#1f9d63;--warn:#d98a0b;--bad:#d23b3b;--route:#0891b2;--acc:#0b5d70;--map:#e6eeea;--block:#cfdcd2;--asph:#6e7c82;--casing:#4d5b62;--water:#2b8fd1;--river:#a9d3e8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b171b;--panel:#122328;--ink:#e3f0f3;--mute:#8fa8af;--line:#27404a;--ok:#3ecf8e;--warn:#f0a93a;--bad:#f06262;--route:#22d3ee;--acc:#5cc8de;--map:#0f2127;--block:#173039;--asph:#3a4d55;--casing:#26373e;--water:#3a9ee0;--river:#15384a;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+header{max-width:1280px;margin:auto;padding:14px 20px 8px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;gap:10px;align-items:center}.logo{font-size:32px}
+h1{margin:0;font:700 25px/1 Georgia,serif;color:var(--acc)}
+header p{margin:2px 0 0;color:var(--mute);font-size:13px}
+main{max-width:1280px;margin:auto;padding:0 20px}
+button{font:inherit;color:inherit;cursor:pointer}
+#xr{border:2px solid var(--route);background:transparent;border-radius:999px;padding:7px 16px;font-weight:700}
+#xr.on{background:var(--route);color:#04222a}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 2px 12px rgba(10,40,50,.07)}
+h2{margin:0 0 8px;font-size:15px}
+.rowl{display:flex;align-items:center;gap:12px;margin:5px 0}
+.rowl>b{width:68px;flex:none;font-size:13px;color:var(--mute)}
+.pills{display:flex;gap:8px;overflow-x:auto;padding:3px 2px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.mode,.pbtn{flex:none;border:2px solid var(--line);background:transparent;border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px;white-space:nowrap}
+.mode small{color:var(--mute);font-weight:500;margin-left:5px}
+.mode.on{border-color:var(--route);background:color-mix(in srgb,var(--route) 18%,transparent)}
+.mode:hover,.pbtn:hover{border-color:var(--acc)}
+.pbtn.go{border-color:var(--warn)}
+details{margin-top:6px;font-size:14px}
+summary{cursor:pointer;color:var(--acc);font-weight:600}
+label{display:flex;justify-content:space-between;margin:8px 0 2px}
+label b{color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--route)}
+.mapcard{padding:10px}
+canvas{width:100%;display:block;border-radius:12px;background:var(--map)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--mute);margin:8px 2px 0}
+.key i{display:inline-block;width:16px;height:9px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.banner{margin-top:10px;border-left:6px solid var(--ok);padding:10px 14px;background:var(--bg);border-radius:10px}
+.banner.bad{border-color:var(--bad)}.banner.xfer{border-color:var(--warn)}
+.banner strong{display:block;font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;text-align:center}
+.stats div{background:var(--bg);border-radius:10px;padding:8px}
+.stats b{display:block;font-size:22px;color:var(--acc)}
+.stats span{font-size:12px;color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.two{grid-template-columns:1fr}main{padding:0 8px}header{padding:12px 12px 6px}.mapcard{padding:6px}.rowl{flex-direction:column;align-items:flex-start;gap:2px}.rowl>b{width:auto}.pills{max-width:100%}}
+.btn{padding:8px 12px;border-radius:10px;border:1.5px solid var(--route);background:transparent;font-weight:600}
+#wl svg{width:100%;max-width:420px;height:auto;display:block;background:var(--bg);border-radius:12px;margin:6px auto 0}
+#wlt{font-size:14px;margin-top:6px;text-align:center}
+#itxt{font-size:14px}
+.pill{padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;color:#fff}
+.p-ok{background:var(--ok)}.p-warn{background:var(--warn)}.p-bad{background:var(--bad)}
+#drawer{max-width:1280px;margin:0 auto;padding:0 20px;max-height:0;opacity:0;overflow:hidden;transition:max-height .5s ease,opacity .4s ease}
+#drawer.open{max-height:1100px;opacity:1;padding-bottom:24px}
+.fl{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-top:8px}
+.bar{height:12px;border-radius:6px;background:var(--bg);overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;transition:width .3s}
+.ftot{margin-top:10px;font-weight:700;color:var(--acc)}
+#log{height:120px;overflow:auto;font:12px/1.5 Consolas,monospace;background:var(--bg);border-radius:8px;padding:8px;margin-top:8px}
+#log div{border-bottom:1px dashed var(--line);padding:2px 0}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><span class="logo">🌊</span><div><h1>ProjectEarl</h1><p>Flood-safe routes for your ride</p></div></div>
+<button id="xr">🔬 Sensor X-Ray: OFF</button>
+</header>
+<main>
+<section class="card">
+<div class="rowl"><b>Your ride</b><div class="pills" id="modes"></div></div>
+<div class="rowl"><b>Weather</b><div class="pills">
+<button class="pbtn" data-p="0">☀️ Light rain</button>
+<button class="pbtn" data-p="1">🌧️ Monsoon</button>
+<button class="pbtn go" data-p="2">🔄 Flooded bridge (transfer demo)</button>
+<button class="pbtn" data-p="3">⛈️ Severe surge</button>
+</div></div>
+<details><summary>Custom weather</summary>
+<label>Rainfall <b id="rv"></b></label><input type="range" id="rain" min="0" max="120" value="40" aria-label="Rainfall">
+<label>Raining for <b id="dv"></b></label><input type="range" id="dur" min="5" max="120" value="45" aria-label="Storm duration">
+</details>
+</section>
+<section class="card mapcard">
+<canvas id="cv"></canvas>
+<div class="key" id="key"></div>
+<div class="banner" id="banner"></div>
+<div class="stats"><div><b id="s1">–</b><span>Deepest water on trip</span></div><div><b id="s2">–</b><span>Spare clearance</span></div><div><b id="s3">–</b><span>Trip time</span></div></div>
+</section>
+<div class="two">
+<section class="card"><h2>Waterline gauge</h2><div id="wl"></div><div id="wlt"></div></section>
+<section class="card"><h2>Street inspector</h2>
+<div id="itxt">Tap any street on the map to see its elevation and water depth.</div>
+<button class="btn" id="isp" hidden style="margin-top:10px">🚧 Simulate clogged drain (+20 cm)</button>
+</section>
+</div>
+</main>
+<div id="drawer"><div class="two">
+<section class="card"><h2>Acoustic splash waveform</h2>
+<div style="font-size:12px;color:var(--mute)">Spikes when a commuter phone splashes through deep water (400 Hz–2.5 kHz band). <span id="wfr"></span></div>
+<canvas id="wf" style="height:90px;margin-top:8px"></canvas>
+<div id="log"></div></section>
+<section class="card"><h2>Sensor fusion: <span id="fseg">–</span></h2>
+<div id="fus"></div>
+<p style="margin:8px 0 0;font-size:12px;color:var(--mute)">Each bar is one sensor’s depth estimate (cm) times its weight. Tap a street on the map to inspect it.</p></section>
+</div></div>
+<script>
+const MODES=[{n:"Walking",i:"🚶",l:15,c:"#eab308",w:8,h:8},{n:"Sedan / Taxi",i:"🚗",l:20,c:"#3b82f6",w:24,h:12},{n:"SUV / UV Express",i:"🚙",l:40,c:"#a855f7",w:28,h:14},{n:"Jeepney / Truck",i:"🚌",l:65,c:"#f97316",w:36,h:15}];
+const N={ESP:{x:120,y:120,t:"España",el:7},QUI:{x:350,y:300,t:"Quiapo",el:4.5},LAW:{x:610,y:430,t:"Lawton",el:2},AYA:{x:440,y:95,t:"Ayala Bridge",el:9},INT:{x:790,y:260,t:"Intramuros",el:3}};
+const E=[
+{a:"ESP",b:"QUI",n:"Recto Ave",len:6,low:1.6,dr:1.5,el:4.5},
+{a:"QUI",b:"LAW",n:"Lawton Underpass",len:5,low:3.5,dr:2,el:1.8},
+{a:"LAW",b:"INT",n:"Padre Burgos",len:3,low:1.2,dr:1.5,el:3},
+{a:"ESP",b:"AYA",n:"Legarda–Mendiola",len:10,low:.8,dr:1,el:7},
+{a:"AYA",b:"INT",n:"Ayala Bridge",len:5,low:.3,dr:.5,el:9},
+{a:"QUI",b:"AYA",n:"Quezon Bridge",len:4,low:1,dr:1,el:5}];
+E.forEach(e=>{e.px=Math.hypot(N[e.a].x-N[e.b].x,N[e.a].y-N[e.b].y);e.ac=null;e.ba=null;e.s=0;e.d=0;e.sg=0});
+const PRE=[{r:8,d:20,m:1},{r:40,d:45,m:1},{r:40,d:45,m:1,sg:30,sel:4},{r:90,d:90,m:2}];
+let mode=1,rain=40,dur=45,xr=false,sel=null,lastLog=0,PL=null,WD=0,sp=0;
+const $=id=>document.getElementById(id),R=Math.random,f1=v=>v.toFixed(1),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const gauss=()=>(R()+R()+R()-1.5)*1.6;
+const hydro=e=>clamp(rain/10*(dur/20)*e.low-e.dr+e.sg,0,120);
+const fused=e=>{const h=hydro(e);return Math.max(0,.5*h+.3*(e.ac??h)+.2*(e.ba??h))};
+const stat=d=>{const L=MODES[mode].l;return d>L?"bad":d>L*.75?"warn":"ok"};
+const word=r=>r<15?"Light":r<45?"Moderate":r<80?"Heavy":"Torrential";
+function log(m){const d=document.createElement("div");d.textContent=m;$("log").prepend(d);while($("log").children.length>40)$("log").lastChild.remove()}
+
+function route(src,lim,gps,dst){dst=dst||"INT";
+ const dist={},prev={},todo=new Set(Object.keys(N));
+ todo.forEach(k=>dist[k]=Infinity);dist[src]=0;
+ while(todo.size){let u=null;todo.forEach(k=>{if(u==null||dist[k]<dist[u])u=k});todo.delete(u);if(dist[u]===Infinity)break;
+  E.forEach(e=>{if(!gps&&e.d>lim)return;const v=e.a===u?e.b:e.b===u?e.a:null;const w=gps?e.len:e.len*(1+e.d/30);if(v&&todo.has(v)&&dist[u]+w<dist[v]){dist[v]=dist[u]+w;prev[v]=[u,e]}})}
+ if(dist[dst]===Infinity)return null;
+ const path=[];let c=dst;while(c!==src){path.unshift(prev[c][1]);c=prev[c][0]}
+ return{path,eta:dist[dst]};
+}
+function findHub(src,lim){let best=null;["AYA","QUI","LAW","ESP"].forEach(n=>{if(n===src)return;const r1=route(src,lim,false,n),r2=route(n,65,false,"INT");if(r1&&r2&&(!best||N[n].el>N[best.n].el))best={n,r1,r2}});return best}
+function plan(){const lim=MODES[mode].l,d=route("ESP",lim);if(d)return{t:"direct",legs:[{r:d,m:mode}]};const h=findHub("ESP",lim);return h?{t:"xfer",hub:h.n,legs:[{r:h.r1,m:mode},{r:h.r2,m:3}]}:null}
+function names(path,start){let c=start,o=[N[c].t];path.forEach(e=>{c=e.a===c?e.b:e.a;o.push(N[c].t)});return o.join(" → ")}
+
+/* ---------- vehicles ---------- */
+const V=[],U={e:0,t:0,dir:1,node:"ESP",state:"wait",wait:0,blocked:false,done:0,vm:1,xfer:null,swap:0},G={e:0,t:0,dir:1,node:"ESP",state:"wait",wait:1,m:1};
+function enter(v,node,lim){
+ const opts=E.map((e,i)=>i).filter(i=>E[i].a===node||E[i].b===node);
+ let c=opts.filter(i=>i!==v.last);if(!c.length)c=opts;
+ const i=c[Math.floor(R()*c.length)],e=E[i];
+ v.e=i;v.last=i;v.node=node;v.dir=e.a===node?1:-1;v.t=v.dir===1?0:1;v.pinged=false;v.stall=false;
+ if(e.d>lim){v.stall=true;v.wait=3+R()*2;v.t=v.dir===1?.08:.92}
+}
+const keys=Object.keys(N);
+for(let i=0;i<7;i++){const v={m:[0,1,1,2,2,3][i%6],e:0,t:0,dir:1,node:"ESP",last:-1};enter(v,keys[i%5],MODES[v.m].l);v.t=R();v.stall=false;V.push(v)}
+const FX=[];
+function posOf(e,t,dir){const A=N[e.a],B=N[e.b];const dx=B.x-A.x,dy=B.y-A.y;return{x:A.x+dx*t-dy/e.px*dir*8,y:A.y+dy*t+dx/e.px*dir*8,ang:Math.atan2(dy,dx)+(dir<0?Math.PI:0)}}
+function ping(v,e,p,label){
+ const h=hydro(e),truth=Math.max(0,h*(.9+R()*.4)+R()*1.5),before=e.d;
+ e.ac=Math.max(0,truth+gauss());e.ba=Math.max(0,truth+gauss()*2);e.d=fused(e);
+ FX.push({x:p.x,y:p.y,r:6,a:1});
+ const hz=Math.round(400+Math.min(1,truth/80)*2100),db=Math.round(42+truth*.45+R()*3);
+ sp=Math.max(sp,clamp(truth/50,.2,1));$("wfr").textContent="Last splash: "+(hz/1000).toFixed(1)+" kHz, "+db+" dB";
+ const now=performance.now();
+ if(now-lastLog>650){lastLog=now;log(`📡 ${label} phone on ${e.n}: ${hz} Hz, ${db} dB, ${(1010-e.d*.01-R()*.05).toFixed(1)} hPa → depth ${f1(before)} → ${f1(e.d)} cm`)}
+}
+const spd=(m,e,lim,k)=>(m===0?40:80)*k*(1-.55*Math.min(1,e.d/lim));
+function userStep(dt){
+ if(U.swap>0)U.swap-=dt;
+ if(U.state==="wait"){U.wait-=dt;if(U.wait>0)return;
+  if(U.node==="INT"){U.node="ESP";U.vm=mode;U.xfer=null}
+  let lim=MODES[U.vm].l,dst="INT";
+  if(U.xfer){if(U.node===U.xfer){U.vm=3;U.xfer=null;U.wait=2.6;U.swap=2.6;log("🔄 Dry transfer: switched to a Jeepney at "+N[U.node].t+".");return}dst=U.xfer}
+  let r=route(U.node,lim,false,dst);
+  if(!r&&!U.xfer&&U.vm!==3){const h=findHub(U.node,lim);if(h){U.xfer=h.n;r=h.r1;log("🔄 Dry Transfer Rescue: "+MODES[U.vm].n+" to "+N[h.n].t+", then Jeepney to Intramuros.")}}
+  if(!r||!r.path.length){U.blocked=true;U.wait=.4;return}
+  U.blocked=false;const e=r.path[0];U.e=E.indexOf(e);U.dir=e.a===U.node?1:-1;U.t=U.dir===1?0:1;U.state="go";U.pinged=false;U.turned=false;return}
+ const lim=MODES[U.vm].l,e=E[U.e];
+ if(!U.turned&&e.d>lim&&(U.dir===1?U.t:1-U.t)<.5){U.dir*=-1;U.turned=true;log("↩️ YOU hit rising water on "+e.n+" and turned back to reroute.")}
+ U.t+=U.dir*spd(U.vm,e,lim,1.1)*dt/e.px;
+ if(!U.pinged&&(U.dir===1?U.t>.5:U.t<.5)){U.pinged=true;ping(U,e,posOf(e,U.t,U.dir),"Your")}
+ if(U.t>=1||U.t<=0){U.node=U.t>=1?e.b:e.a;U.t=clamp(U.t,0,1);U.state="wait";U.wait=U.node==="INT"?2.2:0;if(U.node==="INT"){U.done=2.2;log("✅ You arrived at Intramuros safely.")}}
+}
+function ghostStep(dt){
+ G.m=mode;const lim=MODES[mode].l;
+ if(G.state==="wait"){G.wait-=dt;if(G.wait>0)return;if(G.node==="INT")G.node="ESP";
+  const r=route(G.node,1e9,true),e=r.path[0];G.e=E.indexOf(e);G.dir=e.a===G.node?1:-1;G.t=G.dir===1?0:1;G.state="go";return}
+ if(G.state==="stuck"){G.wait-=dt;if(G.wait<=0){G.state="wait";G.wait=0;G.node="ESP"}return}
+ const e=E[G.e];
+ if(e.d>lim&&(G.dir===1?G.t:1-G.t)>.3){G.state="stuck";G.wait=6;log("⚠️ Standard GPS car stalled in "+f1(e.d)+" cm of water on "+e.n+".");return}
+ G.t+=G.dir*spd(mode,e,lim,.9)*dt/e.px;
+ if(G.t>=1||G.t<=0){G.node=G.t>=1?e.b:e.a;G.t=clamp(G.t,0,1);G.state="wait";G.wait=G.node==="INT"?2:0}
+}
+function step(dt){
+ E.forEach(e=>{if(e.sg)e.sg=Math.max(0,e.sg-dt*.08);e.d=fused(e);e.s+=(e.d-e.s)*Math.min(1,dt*1.5)});
+ PL=plan();
+ V.forEach(v=>{const lim=MODES[v.m].l;
+  if(v.stall){v.wait-=dt;if(v.wait<=0)enter(v,v.node,lim);return}
+  const e=E[v.e];v.t+=v.dir*spd(v.m,e,lim,1)*dt/e.px;
+  if(!v.pinged&&(v.dir===1?v.t>.5:v.t<.5)){v.pinged=true;ping(v,e,posOf(e,v.t,v.dir),MODES[v.m].n)}
+  if(v.t>=1||v.t<=0){enter(v,v.t>=1?e.b:e.a,lim)}});
+ userStep(dt);ghostStep(dt);
+}
+
+/* ---------- map drawing ---------- */
+const cv=$("cv"),ctx=cv.getContext("2d"),W=900,H=560;let sc=1,zs=1;
+const fz=n=>Math.round(n*zs);
+const drops=Array.from({length:200},()=>({x:R()*W,y:R()*H,v:420+R()*240}));
+const BLK=[[30,200,150,110],[40,380,190,100],[190,120,110,80],[470,150,120,90],[560,300,100,80],[700,60,150,90],[720,330,130,110],[250,420,120,50],[60,30,120,50],[620,160,40,40]];
+function size(){const w=cv.clientWidth,d=window.devicePixelRatio||1;zs=clamp(W/w*.55,1,1.9);cv.width=w*d;cv.height=w*H/W*d;cv.style.height=w*H/W+"px";sc=cv.width/W}
+window.addEventListener("resize",size);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function rrect(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
+function pill(t,x,y,bg,fg,sz){ctx.font="bold "+fz(sz)+"px sans-serif";const w=ctx.measureText(t).width+fz(14),h=fz(sz+8);rrect(x-w/2,y-h/2,w,h,h/2);ctx.fillStyle=bg;ctx.fill();ctx.fillStyle=fg;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(t,x,y+1);ctx.textBaseline="alphabetic"}
+function car(p,m,o){o=o||{};const M=MODES[m],k=zs*1.15;ctx.save();if(o.ghost)ctx.globalAlpha=.5;ctx.translate(p.x,p.y);ctx.rotate(p.ang);ctx.scale(k,k);
+ const col=o.ghost?"#8a8f94":M.c;
+ if(m===0){ctx.beginPath();ctx.arc(0,0,5,0,7)}else rrect(-M.w/2,-M.h/2,M.w,M.h,3);
+ ctx.fillStyle=col;ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=o.user?css("--route"):"rgba(0,0,0,.35)";if(o.user){ctx.shadowColor=css("--route");ctx.shadowBlur=10}ctx.stroke();
+ if(m>0){ctx.shadowBlur=0;ctx.fillStyle="rgba(255,255,255,.7)";ctx.fillRect(M.w/2-8,-M.h/2+2,5,M.h-4)}
+ ctx.restore();ctx.textAlign="center";
+ if(o.stuck){ctx.fillStyle=css("--bad");ctx.font="bold "+fz(22)+"px sans-serif";ctx.fillText("✕",p.x,p.y-fz(12))}
+ if(o.label)pill(o.label,p.x,p.y-fz(o.stuck?44:24),o.user?css("--route"):"rgba(90,95,100,.85)",o.user?"#04222a":"#fff",11)
+}
+function seg(e){const A=N[e.a],B=N[e.b];ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke()}
+function draw(now){
+ ctx.setTransform(sc,0,0,sc,0,0);ctx.clearRect(0,0,W,H);
+ ctx.fillStyle=css("--block");BLK.forEach(b=>{rrect(b[0],b[1],b[2],b[3],14);ctx.fill()});
+ ctx.fillStyle=css("--river");ctx.beginPath();ctx.moveTo(0,505);ctx.quadraticCurveTo(250,470,480,515);ctx.quadraticCurveTo(700,555,900,500);ctx.lineTo(900,560);ctx.lineTo(0,560);ctx.fill();
+ ctx.fillStyle=css("--mute");ctx.font="italic "+fz(14)+"px sans-serif";ctx.textAlign="left";ctx.fillText("Pasig River",18,H-14);
+ ctx.lineCap="round";
+ E.forEach((e,i)=>{const st=stat(e.d);
+  ctx.globalAlpha=.4;ctx.strokeStyle=css("--"+st);ctx.lineWidth=50;seg(e);ctx.globalAlpha=1;
+  if(i===sel){ctx.globalAlpha=.35;ctx.strokeStyle=css("--ink");ctx.lineWidth=60;seg(e);ctx.globalAlpha=1}
+  ctx.strokeStyle=css("--casing");ctx.lineWidth=38;seg(e);
+  ctx.strokeStyle=css("--asph");ctx.lineWidth=33;seg(e);
+  if(e.s>.3){ctx.globalAlpha=clamp(.25+e.s/70,0,.85);ctx.strokeStyle=css("--water");ctx.lineWidth=31;seg(e);ctx.globalAlpha=1}
+  ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=2;ctx.lineCap="butt";ctx.setLineDash([12,12]);seg(e);ctx.setLineDash([]);ctx.lineCap="round"});
+ if(PL){PL.legs.forEach((lg,k)=>{ctx.strokeStyle=k?"#f97316":css("--route");ctx.lineWidth=6;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=12;ctx.setLineDash([14,10]);ctx.lineDashOffset=-now/35;lg.r.path.forEach(seg);ctx.setLineDash([]);ctx.shadowBlur=0})}
+ Object.entries(N).forEach(([k,n])=>{
+  if(k==="ESP"||k==="INT"){ctx.beginPath();ctx.arc(n.x,n.y,fz(17),0,7);ctx.fillStyle=k==="ESP"?css("--ok"):css("--acc");ctx.fill();ctx.lineWidth=3;ctx.strokeStyle="#fff";ctx.stroke();ctx.fillStyle="#fff";ctx.font="bold "+fz(16)+"px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(k==="ESP"?"A":"B",n.x,n.y+1);ctx.textBaseline="alphabetic";
+   pill((k==="ESP"?"START · ":"GOAL · ")+n.t,n.x,n.y+fz(34),css("--panel"),css("--ink"),13)}
+  else{ctx.beginPath();ctx.arc(n.x,n.y,fz(8),0,7);ctx.fillStyle=css("--panel");ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=css("--ink");ctx.stroke();pill(n.t,n.x,n.y-fz(26),css("--panel"),css("--ink"),12)}});
+ if(PL&&PL.t==="xfer"){const h=N[PL.hub],pr=(now%1200)/1200;ctx.strokeStyle=css("--warn");ctx.globalAlpha=1-pr;ctx.lineWidth=4;ctx.beginPath();ctx.arc(h.x,h.y,fz(14+pr*30),0,7);ctx.stroke();ctx.globalAlpha=1;pill("🔄 Dry Transfer Hub",h.x,h.y+fz(32),css("--warn"),"#1b1200",12)}
+ V.forEach(v=>car(posOf(E[v.e],v.t,v.dir),v.m,{stuck:v.stall}));
+ car(posOf(E[G.e],G.t,G.dir),G.m,{ghost:true,stuck:G.state==="stuck",label:"Std GPS"});
+ car(posOf(E[U.e],U.t,U.dir),U.vm,{user:true,label:"YOU"+(U.vm!==mode?" (Jeepney)":"")});
+ if(U.state==="wait"&&U.blocked)pill("No safe route",N.ESP.x,N.ESP.y-fz(50),css("--bad"),"#fff",13);
+ if(U.done>0)pill("Arrived safely ✓",N.INT.x,N.INT.y-fz(50),css("--ok"),"#fff",13);
+ if(U.swap>0)pill("Switch to Jeepney 🔄",N[U.node].x,N[U.node].y-fz(52),css("--warn"),"#1b1200",13);
+ E.forEach((e,i)=>{const st=stat(e.d),mx=(N[e.a].x+N[e.b].x)/2,my=(N[e.a].y+N[e.b].y)/2;
+  if(i===sel||(e.d>=1&&(st!=="ok"||e.d>MODES[mode].l*.5))){pill(Math.round(e.d)+" cm",mx,my,css("--"+st),"#fff",13);if(i===sel)pill(e.n,mx,my-fz(30),css("--panel"),css("--ink"),12)}});
+ for(let i=FX.length-1;i>=0;i--){const f=FX[i];ctx.strokeStyle=css("--route");ctx.globalAlpha=f.a;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,f.r*1.4,0,7);ctx.stroke();ctx.globalAlpha=1;f.r+=.6;f.a-=.014;if(f.a<=0)FX.splice(i,1)}
+ const n=Math.round(drops.length*rain/120);ctx.strokeStyle="rgba(120,170,220,.5)";ctx.lineWidth=1.3;ctx.beginPath();
+ for(let i=0;i<n;i++){const d=drops[i];ctx.moveTo(d.x,d.y);ctx.lineTo(d.x-2,d.y+12);d.y+=d.v*.016;d.x-=.7;if(d.y>H){d.y=-10;d.x=R()*W}}ctx.stroke();
+}
+
+/* ---------- waterline card ---------- */
+const GR=170,K=1.2;
+function buildWL(){
+ const m=MODES[mode],c=m.l*K,col=m.c;let s;
+ if(mode===0)s=`<g stroke="${col}" stroke-width="8" stroke-linecap="round"><line x1="138" y1="${GR}" x2="138" y2="${GR-70}"/><line x1="166" y1="${GR}" x2="166" y2="${GR-70}"/><line x1="152" y1="${GR-70}" x2="152" y2="${GR-125}"/><line x1="152" y1="${GR-112}" x2="124" y2="${GR-82}"/><line x1="152" y1="${GR-112}" x2="180" y2="${GR-82}"/></g><circle cx="152" cy="${GR-140}" r="14" fill="${col}"/>`;
+ else{const P=[0,{bx:70,bw:160,bh:34,rf:32,wr:14,x1:105,x2:195},{bx:60,bw:180,bh:48,rf:30,wr:20,x1:100,x2:200},{bx:40,bw:220,bh:58,rf:26,wr:24,x1:85,x2:215}][mode],by=GR-c-P.bh;
+  s=`<rect x="${P.bx+P.bw*.2}" y="${by-P.rf}" width="${P.bw*.55}" height="${P.rf+6}" rx="8" fill="${col}" opacity=".75"/><rect x="${P.bx}" y="${by}" width="${P.bw}" height="${P.bh}" rx="8" fill="${col}"/><circle cx="${P.x1}" cy="${GR-P.wr}" r="${P.wr}" fill="#222"/><circle cx="${P.x2}" cy="${GR-P.wr}" r="${P.wr}" fill="#222"/><rect x="${P.bx-12}" y="${GR-c-1}" width="14" height="6" rx="2" fill="#6b7280"/>`}
+ $("wl").innerHTML=`<svg viewBox="0 0 300 190" role="img" aria-label="Vehicle waterline gauge"><rect x="0" y="${GR}" width="300" height="20" fill="var(--road)"/>${s}<rect id="wr" x="0" y="${GR}" width="300" height="0" fill="var(--water)" opacity=".6"/><line id="wsl" x1="0" x2="300" y1="${GR}" y2="${GR}" stroke="var(--water)" stroke-width="2"/><line x1="0" x2="300" y1="${GR-c}" y2="${GR-c}" stroke="var(--bad)" stroke-width="2" stroke-dasharray="7 5"/><text x="296" y="${GR-c-5}" text-anchor="end" font-size="11" font-weight="700" fill="var(--bad)">Safe clearance ${m.l} cm</text></svg>`;
+}
+function wlTarget(){if(PL&&PL.t==="direct")return{d:Math.max(0,...PL.legs[0].r.path.map(e=>e.d)),ctx:"on your route"};const g=route("ESP",1e9,true);return{d:Math.max(0,...g.path.map(e=>e.d)),ctx:"on the shortest road"}}
+function setWL(dt){
+ const t=wlTarget();WD+=(t.d-WD)*Math.min(1,dt*3);const h=Math.min(150,WD*K),w=$("wr");
+ if(w){w.setAttribute("y",GR-h);w.setAttribute("height",h);$("wsl").setAttribute("y1",GR-h);$("wsl").setAttribute("y2",GR-h)}
+ const L=MODES[mode].l,over=t.d>L;
+ $("wlt").innerHTML=`<b>${f1(t.d)} cm</b> of water ${t.ctx}: ${over?"⚠️ above your clearance line":"✅ below your clearance line"}.`;
+}
+
+/* ---------- panels ---------- */
+function fusion(){
+ const e=sel!=null?E[sel]:E.reduce((a,b)=>b.d>a.d?b:a);
+ const h=hydro(e),ac=e.ac??h,ba=e.ba??h,t=fused(e);
+ $("fseg").textContent=e.n+(sel!=null?" (selected)":" (deepest)");
+ const rows=[["Hydrological runoff",h,.5,"#2b8fd1"],["Acoustic splash signature",ac,.3,"#e08a1e"],["Barometric pressure delta",ba,.2,"#8b5cf6"]];
+ $("fus").innerHTML=rows.map(r=>{const c=r[1]*r[2];return `<div class="fl"><span>${r[0]} (${Math.round(r[2]*100)}%)</span><b>${f1(r[1])} cm → +${f1(c)}</b></div><div class="bar"><i style="width:${Math.min(100,c/Math.max(t,.1)*100)}%;background:${r[3]}"></i></div>`}).join("")+`<div class="ftot">Fused depth = ${f1(t)} cm</div>`}
+function panel(){
+ PL=plan();
+ $("rv").textContent=word(rain)+" · "+rain+" mm/hr";$("dv").textContent=dur+" min";
+ document.querySelectorAll(".mode").forEach((b,i)=>b.classList.toggle("on",i===mode));
+ const b=$("banner"),M=MODES[mode];
+ if(PL){const mx=PL.legs.map(l=>Math.max(0,...l.r.path.map(e=>e.d))),mar=Math.min(...PL.legs.map((l,i)=>MODES[l.m].l-mx[i]));
+  const eta=PL.legs.reduce((a,l)=>a+l.r.eta,0)+(PL.t==="xfer"?3:0);
+  if(PL.t==="direct"){b.className="banner";b.innerHTML=`<strong>Safe route: ${names(PL.legs[0].r.path,"ESP")}</strong>Every street is shallower than your ${M.l} cm limit. The grey Std GPS car ignores flooding and takes the shortest road.`}
+  else{b.className="banner xfer";b.innerHTML=`<strong>🔄 Dry Transfer Rescue</strong>${M.n} to ${N[PL.hub].t} (${names(PL.legs[0].r.path,"ESP")}), then hop on a Jeepney (≤ 65 cm) to Intramuros (${names(PL.legs[1].r.path,PL.hub)}).`}
+  $("s1").textContent=f1(Math.max(...mx))+" cm";$("s2").textContent=(mar>=0?"+":"")+f1(mar)+" cm";$("s3").textContent=Math.round(eta)+" min"}
+ else{b.className="banner bad";b.innerHTML=`<strong>No safe route right now</strong>Every way home floods past your ${M.l} cm limit and no dry transfer point is reachable. Wait for the water to drain.`;["s1","s2","s3"].forEach(i=>$(i).textContent="–")}
+ const it=$("itxt"),bt=$("isp");
+ if(sel==null){it.textContent="Tap any street on the map to see its elevation and water depth.";bt.hidden=true}
+ else{const e=E[sel],st=stat(e.d);bt.hidden=false;it.innerHTML=`<b>${e.n}</b>: elevation ${f1(e.el)} m, water ${f1(e.d)} cm <span class="pill p-${st}">${st==="ok"?"Passable":st==="warn"?"Caution":"Blocked"}</span> for ${M.n}.`}
+ if(xr)fusion();
+}
+function surge(i){const e=E[i],A=N[e.a],B=N[e.b],mx=(A.x+B.x)/2,my=(A.y+B.y)/2;
+ e.sg+=20;e.ac=null;e.ba=null;e.d=fused(e);sp=1;
+ [6,18,30].forEach(q=>FX.push({x:mx,y:my,r:q,a:1}));
+ $("wfr").textContent="Last splash: 2.3 kHz, 78 dB (alert)";
+ log(`🚧 CLOGGED DRAIN on ${e.n}: +20 cm. Splash alert 2300 Hz, 78 dB. Depth now ${f1(e.d)} cm.`);panel()}
+function hit(ev){const b=cv.getBoundingClientRect(),x=(ev.clientX-b.left)/b.width*W,y=(ev.clientY-b.top)/b.height*H;let best=null,bd=32;
+ E.forEach((e,i)=>{const A=N[e.a],B=N[e.b],dx=B.x-A.x,dy=B.y-A.y,t=clamp(((x-A.x)*dx+(y-A.y)*dy)/(e.px*e.px),0,1),d=Math.hypot(x-A.x-dx*t,y-A.y-dy*t);if(d<bd){bd=d;best=i}});return best}
+
+/* waveform */
+const wc=$("wf"),wx=wc.getContext("2d");let amps=new Array(140).fill(0);
+function drawWF(now){
+ const w=wc.clientWidth,d=window.devicePixelRatio||1;if(wc.width!==Math.round(w*d)){wc.width=w*d;wc.height=90*d}
+ wx.setTransform(d,0,0,d,0,0);wx.clearRect(0,0,w,90);
+ sp*=.97;amps.shift();amps.push((R()-.5)*(.12+sp*1.8)+(sp>.25?Math.sin(now/18)*sp*.55:0));
+ wx.strokeStyle=sp>.5?css("--bad"):css("--route");wx.lineWidth=2;wx.beginPath();
+ amps.forEach((a,i)=>{const x=i/139*w,y=45-clamp(a,-1,1)*40;i?wx.lineTo(x,y):wx.moveTo(x,y)});wx.stroke()}
+
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);if(U.done>0)U.done-=dt;draw(now);setWL(dt);if(xr)drawWF(now);requestAnimationFrame(frame)}
+
+/* ---------- wiring ---------- */
+function reset(msg){E.forEach(e=>{e.ac=null;e.ba=null});if(msg)log(msg);panel()}
+function restartTrip(){U.state="wait";U.wait=0;U.xfer=null;U.vm=mode;if(U.node==="INT")U.node="ESP"}
+$("modes").innerHTML=MODES.map((m,i)=>`<button class="mode" data-i="${i}">${m.i} ${m.n}<small>≤${m.l} cm</small></button>`).join("");
+document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{mode=+b.dataset.i;restartTrip();buildWL();panel();log("🔁 Vehicle: "+MODES[mode].n+". Route recalculated.")});
+$("rain").oninput=e=>{rain=+e.target.value;reset()};
+$("dur").oninput=e=>{dur=+e.target.value;reset()};
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const p=PRE[+b.dataset.p];rain=p.r;dur=p.d;mode=p.m;$("rain").value=rain;$("dur").value=dur;
+ E.forEach(e=>e.sg=0);if(p.sg)E[4].sg=p.sg;sel=p.sel??null;U.node="ESP";restartTrip();buildWL();reset("🌦️ "+b.textContent.replace(/^\S+\s/,"")+": "+rain+" mm/hr for "+dur+" min.")});
+$("xr").onclick=()=>{xr=!xr;$("xr").classList.toggle("on",xr);$("xr").textContent="🔬 Sensor X-Ray: "+(xr?"ON":"OFF");$("drawer").classList.toggle("open",xr);panel()};
+cv.addEventListener("click",ev=>{sel=hit(ev);panel()});
+$("isp").onclick=()=>{if(sel!=null)surge(sel)};
+$("key").innerHTML=[["var(--ok)","Passable"],["var(--warn)","Near your limit"],["var(--bad)","Blocked"]].map(k=>`<span><i style="background:${k[0]}"></i>${k[1]}</span>`).join("")+`<span><i style="background:transparent;border:2px solid var(--route)"></i>YOU (ProjectEarl)</span><span><i style="background:#8a8f94"></i>Std GPS ghost</span><span>👆 Tap a street to inspect</span>`;
+size();document.querySelectorAll(".mode")[mode].classList.add("on");
+$("rain").value=rain;$("dur").value=dur;U.vm=mode;
+E.forEach(e=>{e.d=fused(e);e.s=e.d});
+buildWL();setInterval(panel,300);panel();
+log("ProjectEarl is listening. Commuter phones report water depth as they pass.");
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
